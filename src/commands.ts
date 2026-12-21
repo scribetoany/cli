@@ -167,12 +167,22 @@ async function writeResult(
     log(`Saved ${path}`);
   }
   if (job.planLimit) warn(`${job.name}: ${job.planLimit.message}`);
+  const hint = languageHint(job);
+  if (hint) warn(`${job.name}: ${hint}`);
   return path;
 }
 
+/** The server's "language was unsure" notice, plus how to set it here. */
+function languageHint(job: Job): string | null {
+  if (!job.languageUncertain || !job.languageNotice) return null;
+  const example = job.language ? ` (for example --language ${job.language})` : '';
+  return `${job.languageNotice} With this CLI, add --language <code>${example}.`;
+}
+
 function failedError(job: Job): CliError {
+  const hint = languageHint(job);
   return new CliError(
-    `Transcription of ${job.name} failed: ${job.error ?? 'unknown error'}`,
+    `Transcription of ${job.name} failed: ${job.error ?? 'unknown error'}${hint ? `\n${hint}` : ''}`,
     EXIT.FAILED,
     'JOB_FAILED'
   );
@@ -185,6 +195,8 @@ const jobSummary = (job: Job, output: string | null) => ({
   language: job.language,
   durationSec: job.durationSec,
   planLimit: job.planLimit ?? null,
+  languageUncertain: job.languageUncertain ?? false,
+  languageNotice: languageHint(job),
   url: job.url,
   output: output === '-' ? null : output,
 });

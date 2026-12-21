@@ -21,6 +21,13 @@ export interface Job {
     fullDurationSec: number;
     message: string;
   } | null;
+  /**
+   * Language auto-detection was unsure, so the language may be wrong (and may
+   * be why the job failed). `languageNotice` says so in words. Absent on
+   * servers from before this field existed.
+   */
+  languageUncertain?: boolean;
+  languageNotice?: string | null;
   sourceType: string | null;
   createdAt: string;
   url: string;

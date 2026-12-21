@@ -32,6 +32,11 @@ stderr; `--json` gives machine-readable output.
 Exit codes: 0 ok, 2 bad input, 3 not signed in, 4 plan limit, 5
 transcription failed, 6 network or server error, 7 not ready yet.
 
+When ScribeToAny couldn't tell which language is spoken, the CLI says so on
+stderr (and in `--json` as `languageUncertain` / `languageNotice`): run it
+again with `--language <code>`. An unsure detection is a common reason for a
+failed job or a garbled transcript.
+
 ## Sign-in and credentials
 
 `auth login` opens ScribeToAny in your browser, where you sign in and allow

@@ -77,6 +77,8 @@ export interface TranscribeOptions {
   numSpeakers?: number;
   translateToEnglish: boolean;
   mode: 'fast' | 'balanced' | 'accurate';
+  vocabulary: string[];
+  chineseScript: 'simplified' | 'traditional';
 }
 
 export interface OutputOptions {
@@ -209,6 +211,8 @@ async function start(api: Api, input: string, t: TranscribeOptions): Promise<str
     diarize: t.speakers,
     numSpeakers: t.numSpeakers ?? null,
     translateToEn: t.translateToEnglish,
+    vocabulary: t.vocabulary,
+    chineseScript: t.chineseScript,
   };
   if (isUrl(input)) {
     const { id } = await api.json<{ id: string }>('/transcriptions', {

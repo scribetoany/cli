@@ -23,6 +23,10 @@ Transcribe options:
   --speakers [n]          Label speakers; optionally the number of speakers (2-8)
   --translate-to-english  Transcribe straight into English
   --mode <mode>           fast | balanced | accurate (default accurate)
+  --vocabulary <words>    Names and terms said in the recording, separated by
+                          commas, so they are spelled right (up to 30)
+  --chinese-script <s>    simplified | traditional characters for Chinese
+                          speech (default simplified)
   --no-wait               Print the transcript id and exit; fetch later with get
 
 Output options (transcribe, get):
@@ -84,6 +88,8 @@ function parse(argv: string[]) {
       'num-speakers': { type: 'string' },
       'translate-to-english': { type: 'boolean', default: false },
       mode: { type: 'string', default: 'accurate' },
+      vocabulary: { type: 'string', multiple: true, default: [] },
+      'chinese-script': { type: 'string', default: 'simplified' },
       'no-wait': { type: 'boolean', default: false },
       wait: { type: 'boolean', default: false },
       timeout: { type: 'string', default: '60' },
@@ -106,6 +112,36 @@ function intOption(value: string, name: string, min: number, max: number): numbe
     throw usageError(`--${name} must be a whole number from ${min} to ${max}.`);
   }
   return n;
+}
+
+const MAX_WORDS = 30;
+const MAX_WORD_LENGTH = 40;
+
+/**
+ * `--vocabulary "Kubernetes, 顾清晏"`, once or several times. The server has the
+ * same limits, but it only checks them after the file is uploaded.
+ */
+function vocabularyOption(values: string[]): string[] {
+  const words = [
+    ...new Set(
+      values
+        .flatMap((value) => value.split(/[,;，；、\n\r]+/))
+        .map((word) => word.replace(/\s+/g, ' ').trim())
+        .filter(Boolean)
+    ),
+  ];
+  if (words.length > MAX_WORDS) {
+    throw usageError(
+      `--vocabulary takes up to ${MAX_WORDS} names and terms; got ${words.length}.`
+    );
+  }
+  const long = words.find((word) => word.length > MAX_WORD_LENGTH);
+  if (long) {
+    throw usageError(
+      `--vocabulary: "${long}" is longer than ${MAX_WORD_LENGTH} characters. Separate names and terms with commas.`
+    );
+  }
+  return words;
 }
 
 async function main(argv: string[]): Promise<void> {
@@ -157,6 +193,9 @@ async function main(argv: string[]): Promise<void> {
       if (!['fast', 'balanced', 'accurate'].includes(v.mode)) {
         throw usageError('--mode must be fast, balanced or accurate.');
       }
+      if (!['simplified', 'traditional'].includes(v['chinese-script'])) {
+        throw usageError('--chinese-script must be simplified or traditional.');
+      }
       return commands.transcribe(
         api,
         g,
@@ -169,6 +208,8 @@ async function main(argv: string[]): Promise<void> {
             : undefined,
           translateToEnglish: v['translate-to-english'],
           mode: v.mode as 'fast' | 'balanced' | 'accurate',
+          vocabulary: vocabularyOption(v.vocabulary),
+          chineseScript: v['chinese-script'] as 'simplified' | 'traditional',
         },
         output,
         { wait: !v['no-wait'], timeoutMin }

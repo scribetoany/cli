@@ -29,6 +29,11 @@ Agent skill: `npx skills add scribetoany/skills --skill scribetoany`.
 Run `scribetoany --help` for every option. Results go to stdout, progress to
 stderr; `--json` gives machine-readable output.
 
+Names, brands and technical terms are easier to get right when you list them:
+`--vocabulary "Kubernetes, Siobhan Nguyen"` (up to 30, separated by commas).
+Chinese speech comes out in Simplified characters unless you add
+`--chinese-script traditional`.
+
 Exit codes: 0 ok, 2 bad input, 3 not signed in, 4 plan limit, 5
 transcription failed, 6 network or server error, 7 not ready yet.
 

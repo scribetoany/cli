@@ -1,6 +1,6 @@
 {
   "name": "scribetoany",
-  "version": "0.1.8",
+  "version": "0.1.9",
   "description": "Transcription CLI for AI agents and people: turn audio and video files into text, SRT or VTT subtitles with ScribeToAny.",
   "keywords": [
     "transcription",

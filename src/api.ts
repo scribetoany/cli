@@ -19,6 +19,11 @@ export interface Job {
   planLimit?: {
     transcribedSec: number;
     fullDurationSec: number;
+    /**
+     * The rest is already transcribed and opens on the transcript's page; the
+     * same id then returns all of it. Absent on older servers.
+     */
+    fullReady?: boolean;
     message: string;
   } | null;
   /**

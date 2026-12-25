@@ -169,10 +169,25 @@ async function writeResult(
     log(`Saved ${path}`);
   }
   if (job.planLimit) warn(`${job.name}: ${job.planLimit.message}`);
+  if (job.planLimit?.fullReady) {
+    warn(`Once it is open, save all of it with: ${refetchCommand(job.id, o, path)}`);
+  }
   const hint = languageHint(job);
   if (hint) warn(`${job.name}: ${hint}`);
   return path;
 }
+
+/** The command that saves this transcript again, in the same place and format. */
+function refetchCommand(id: string, o: OutputOptions, path: string): string {
+  const args = ['scribetoany', 'get', id, '--format', o.format];
+  if (!o.timestamps) args.push('--no-timestamps');
+  args.push('--out', shellQuote(path));
+  if (path !== '-') args.push('--force');
+  return args.join(' ');
+}
+
+const shellQuote = (s: string) =>
+  /^[\w./:@%+=-]+$/.test(s) ? s : `'${s.replaceAll("'", "'\\''")}'`;
 
 /** The server's "language was unsure" notice, plus how to set it here. */
 function languageHint(job: Job): string | null {
@@ -336,7 +351,9 @@ export async function list(
         j.status.padEnd(12),
         formatDuration(j.durationSec).padStart(8),
         j.createdAt.slice(0, 10),
-        j.planLimit ? `${j.name} (cut at plan limit)` : j.name,
+        j.planLimit
+          ? `${j.name} (${j.planLimit.fullReady ? 'rest ready to open' : 'cut at plan limit'})`
+          : j.name,
       ].join('  ')
     );
   }

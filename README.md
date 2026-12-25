@@ -37,6 +37,11 @@ Chinese speech comes out in Simplified characters unless you add
 Exit codes: 0 ok, 2 bad input, 3 not signed in, 4 plan limit, 5
 transcription failed, 6 network or server error, 7 not ready yet.
 
+The free plan shows the first 30 minutes of a file. When the rest is already
+transcribed, the CLI says so (in `--json`: `planLimit.fullReady`). Open it on
+the transcript's page, then run `scribetoany get <id> --force` to save all of
+it; nothing is uploaded or transcribed again.
+
 When ScribeToAny couldn't tell which language is spoken, the CLI says so on
 stderr (and in `--json` as `languageUncertain` / `languageNotice`): run it
 again with `--language <code>`. An unsure detection is a common reason for a
